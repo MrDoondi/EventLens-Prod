@@ -1,0 +1,39 @@
+---
+description: EventLens Final UI/UX and design system. Follow on every frontend change.
+globs: EventLens_Final/apps/web/**/*.{tsx,ts,css}
+alwaysApply: false
+---
+
+# EventLens UI design rules
+
+## Surfaces
+- **One palette everywhere** — the homepage hero is the source of truth.
+- Cinematic near-black `#0c0b0a`, ivory text, Fraunces for display, gold primary, sage as secondary accent.
+- Do not introduce a separate light “studio paper” theme. Density and layout can differ by page; colors stay the same.
+- Never use the old #3d8bfd blue or inline style color objects — use CSS variables / semantic Tailwind tokens.
+
+## How to build
+- Pull first: shadcn/ui primitives, Magic UI OSS for landing motion, 21st.dev MCP for chrome inspiration.
+- Then restyle to CSS variables in globals.css. Do not invent Button, Input, Dialog, Sidebar, Toast.
+- Keep BFF routes in src/app/api and src/lib. Do not copy Arsh, parent apps/web, Albm, or Lumio.
+- Magic UI is landing/guest motion only (hero, bento, spotlight). Never Magic UI for forms/tables.
+- Skip any kit that needs Three.js, globes, or neon purple SaaS chrome.
+- Motion library: `motion` only. No GSAP, no Spline.
+
+## Motion
+- 150–350ms. Fade + small translate. Stagger guest results max 12 cards.
+- Honor prefers-reduced-motion: reduce (no large motion).
+
+## UX bar (every screen)
+- Loading = Skeleton, never a blank page.
+- Empty = one sentence + one action.
+- Errors = Base UI toast (`@/components/ui/toast`) or field error — not Sonner, not a raw dump.
+- Focus rings on interactive elements. Labels have htmlFor.
+- Guest is thumb-first. Studio sidebar collapses to Sheet on mobile.
+- Confirm before destructive delete.
+
+## Copy
+- No "scaffold", "Phase 0", "TODO", or ops leaks to guests (no InsightFace/hash talk).
+
+## Phase discipline
+- UI craft is one page at a time (UI-0 … UI-8). Do not restyle the next page until the current UI phase is signed off.

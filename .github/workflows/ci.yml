@@ -1,0 +1,118 @@
+# Canonical CI definition for EventLens_Final (mirrored at repo root as
+# eventlens-final-ci.yml so GitHub Actions picks it up in the monorepo).
+name: EventLens Final CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://eventlens:eventlens@localhost:5432/eventlens
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET: change-me-phase0-dev-secret-min-32-chars!!
+      STORAGE_ACCESS_KEY: minio
+      STORAGE_SECRET_KEY: minioadmin
+      STORAGE_ENDPOINT_URL: http://localhost:9000
+      STORAGE_BUCKET: eventlens
+      STORAGE_REGION: us-east-1
+      STORAGE_USE_SSL: "false"
+      QDRANT_URL: http://localhost:6333
+      FACE_DETECTION_PROVIDER: hash
+      FACE_WARMUP_ON_STARTUP: "false"
+      LOG_JSON: "true"
+      PYTHONPATH: src
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: eventlens
+          POSTGRES_PASSWORD: eventlens
+          POSTGRES_DB: eventlens
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eventlens -d eventlens"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      qdrant:
+        image: qdrant/qdrant:v1.15.5
+        ports:
+          - 6333:6333
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start MinIO
+        working-directory: ${{ github.workspace }}
+        run: |
+          docker run -d --name eventlens-ci-minio \
+            -p 9000:9000 \
+            -e MINIO_ROOT_USER=minio \
+            -e MINIO_ROOT_PASSWORD=minioadmin \
+            minio/minio:latest server /data
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:9000/minio/health/live >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl -sf http://localhost:9000/minio/health/live >/dev/null
+          docker run --rm --network host minio/mc:latest \
+            /bin/sh -c "mc alias set local http://127.0.0.1:9000 minio minioadmin && mc mb --ignore-existing local/eventlens"
+      - name: Install API dependencies
+        run: |
+          uv pip install --system \
+            "fastapi>=0.115.0" "uvicorn[standard]>=0.34.0" "sqlalchemy>=2.0.36" \
+            "psycopg[binary]>=3.2.0" "alembic>=1.14.0" "pydantic-settings>=2.7.0" \
+            "redis>=5.2.0" "celery>=5.4.0" "email-validator>=2.2.0" \
+            "python-multipart>=0.0.20" "httpx>=0.28.0" "boto3>=1.35.0" \
+            "qdrant-client>=1.12.0" "pwdlib[argon2]>=0.2.1" \
+            "python-jose[cryptography]>=3.3.0" "pillow>=11.0.0" \
+            "pytest>=8.3.0" "pytest-asyncio>=0.25.0"
+      - name: Migrate database
+        run: alembic upgrade head
+      - name: API tests
+        run: pytest -q
+      - name: Import check
+        run: python -c "from app.main import app; print(app.title)"
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npm run lint
+      - run: npx tsc --noEmit

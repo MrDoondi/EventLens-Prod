@@ -1,0 +1,24 @@
+# EventLens Final
+.env
+.env.local
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+node_modules/
+.next/
+out/
+.DS_Store
+*.log
+.turbo/
+coverage/
+apps/api/.venv/
+apps/web/.next/

@@ -1,0 +1,53 @@
+# Production-style overrides for EventLens_Final.
+# Usage (from EventLens_Final):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Differences from local compose:
+# - No source bind mounts (image-only api / worker / web)
+# - API: migrate on start, uvicorn without --reload
+# - Web: Next standalone production image
+#
+# Still uses Compose Postgres / Redis / Qdrant / MinIO for a single-host trial.
+# Point STORAGE_* at R2/S3 when you leave MinIO.
+
+services:
+  api:
+    environment:
+      RUN_MIGRATIONS: "1"
+    volumes: !override
+      - insightface_models:/app/.insightface
+    healthcheck:
+      start_period: 60s
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--proxy-headers",
+        "--forwarded-allow-ips=*",
+      ]
+
+  worker:
+    environment:
+      RUN_MIGRATIONS: "0"
+    volumes: !override
+      - insightface_models:/app/.insightface
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile.prod
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    volumes: !reset []
+    environment:
+      NODE_ENV: production
+      API_URL: http://api:8000
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    command: ["node", "server.js"]
