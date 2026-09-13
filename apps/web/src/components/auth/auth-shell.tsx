@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { SiteLogo } from "@/components/brand/site-logo";
 import { SiteLegalLinks } from "@/components/legal/site-legal-links";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { cn } from "@/lib/utils";
@@ -30,12 +29,7 @@ export function AuthShell({ children, className }: AuthShellProps) {
       <div className="relative z-10 grid min-h-svh lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <aside className="hidden flex-col justify-between border-r border-border/80 p-10 lg:flex">
           <div className="flex flex-col gap-6">
-            <Link
-              href="/"
-              className="font-display text-xl tracking-tight text-foreground transition-colors hover:text-primary"
-            >
-              EventLens
-            </Link>
+            <SiteLogo size={36} wordmarkClassName="text-xl" />
             <div className="h-px w-12 bg-gold/70" aria-hidden="true" />
           </div>
           <div className="flex max-w-sm flex-col gap-3">
@@ -60,12 +54,7 @@ export function AuthShell({ children, className }: AuthShellProps) {
         >
           <div className="mx-auto w-full max-w-[24rem]">
             <div className="mb-8 lg:hidden">
-              <Link
-                href="/"
-                className="font-display text-xl tracking-tight text-foreground transition-colors hover:text-primary"
-              >
-                EventLens
-              </Link>
+              <SiteLogo size={32} wordmarkClassName="text-xl" />
             </div>
             {children}
             <div className="mt-8 flex justify-center lg:justify-start">

@@ -10,6 +10,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { SiteLogo } from "@/components/brand/site-logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -104,9 +105,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
                 className="data-[slot=sidebar-menu-button]:p-2"
                 render={<Link href="/dashboard" />}
               >
-                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                  <span className="font-display text-sm font-semibold">E</span>
-                </div>
+                <SiteLogo href={null} showWordmark={false} size={32} />
                 <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
                   <span className="font-display truncate font-medium">EventLens</span>
                   <span className="truncate text-xs text-muted-foreground">

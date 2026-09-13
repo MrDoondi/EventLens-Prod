@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { SiteLogo } from "@/components/brand/site-logo";
 import { SiteLegalLinks } from "@/components/legal/site-legal-links";
 import { DotPattern } from "@/components/ui/dot-pattern";
 
@@ -29,12 +28,7 @@ export function LegalPageShell({ title, description, children }: LegalPageShellP
 
       <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-2xl flex-col px-5 py-10 sm:px-8">
         <header className="mb-10 flex flex-col gap-4">
-          <Link
-            href="/"
-            className="font-display text-xl tracking-tight text-foreground transition-colors hover:text-primary"
-          >
-            EventLens
-          </Link>
+          <SiteLogo size={32} wordmarkClassName="text-xl" />
           <div className="h-px w-12 bg-gold/70" aria-hidden="true" />
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-3xl tracking-tight sm:text-4xl">{title}</h1>

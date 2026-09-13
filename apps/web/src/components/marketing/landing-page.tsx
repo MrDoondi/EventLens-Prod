@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Camera, Share2, Sparkles } from "lucide-react";
 
+import { SiteLogo } from "@/components/brand/site-logo";
 import { GuestLinkForm } from "@/components/marketing/guest-link-form";
 import { HeroPrintWall } from "@/components/marketing/hero-print-wall";
 import { SiteLegalLinks } from "@/components/legal/site-legal-links";
@@ -37,7 +38,7 @@ export function LandingPage() {
   return (
     <div className="min-h-svh bg-background text-foreground">
       <header className="relative z-20 flex items-center justify-between px-5 py-5 md:px-10">
-        <span className="font-display text-lg tracking-tight text-foreground/90">EventLens</span>
+        <SiteLogo size={28} priority wordmarkClassName="text-lg text-foreground/90" />
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -65,13 +66,16 @@ export function LandingPage() {
 
         <div className="relative z-10 flex max-w-2xl flex-col gap-6">
           <BlurFade delay={0.02} duration={0.28} offset={8} direction="up" inView>
-            <SparklesText
-              sparklesCount={6}
-              colors={{ first: "#c4a574", second: "#f4f0e8" }}
-              className="font-display text-5xl font-semibold tracking-tight text-foreground sm:text-6xl md:text-7xl"
-            >
-              EventLens
-            </SparklesText>
+            <div className="flex flex-col items-start gap-5">
+              <SiteLogo href={null} showWordmark={false} size={72} priority />
+              <SparklesText
+                sparklesCount={6}
+                colors={{ first: "#c4a574", second: "#f4f0e8" }}
+                className="font-display text-5xl font-semibold tracking-tight text-foreground sm:text-6xl md:text-7xl"
+              >
+                EventLens
+              </SparklesText>
+            </div>
           </BlurFade>
 
           <BlurFade delay={0.08} duration={0.28} offset={8} direction="up" inView>

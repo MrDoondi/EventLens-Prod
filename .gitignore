@@ -22,3 +22,5 @@ out/
 coverage/
 apps/api/.venv/
 apps/web/.next/
+testsprite_tests/tmp/
+testsprite_tests/tmp/config.json

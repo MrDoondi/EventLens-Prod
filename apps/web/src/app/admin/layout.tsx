@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+import { SiteLogo } from "@/components/brand/site-logo";
 import { Button } from "@/components/ui/button";
 
 export default function AdminShellLayout({
@@ -26,10 +26,11 @@ export default function AdminShellLayout({
   return (
     <div className="min-h-svh bg-background text-foreground">
       <header className="flex items-center justify-between border-b border-border/70 px-5 py-4 md:px-8">
-        <div className="flex items-center gap-4">
-          <Link href="/admin" className="font-display text-lg tracking-tight">
-            EventLens operator
-          </Link>
+        <div className="flex items-center gap-3">
+          <SiteLogo href="/admin" size={28} wordmarkClassName="text-lg" />
+          <span className="font-display text-sm tracking-tight text-muted-foreground">
+            operator
+          </span>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={() => void logout()}>
           Sign out
